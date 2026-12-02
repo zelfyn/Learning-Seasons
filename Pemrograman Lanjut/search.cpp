@@ -44,8 +44,20 @@ int intSrc (int arr[], int n, int key, int &iterasi) {
     return -1;
 }
 
+int searchValue(string method, int arr[], int n, int key, int &iterasi) {
+    if (method == "seq") {
+        return seqSrc(arr, n, key, iterasi);
+    } else if (method == "bin") {
+        return binSrc(arr, n, key, iterasi);
+    } else if (method == "int") {
+        return intSrc(arr, n, key, iterasi);
+    }
+    return -1;
+}
+
 int main() {
     int n = 1000;
+    string method;
     
     int data[1000] = {
         3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96, 99, 102, 105, 108, 111, 114, 117, 120, 123, 126, 129, 132, 135, 138, 141, 144, 147, 150,
@@ -74,36 +86,46 @@ int main() {
     cout << "Masukkan nilai yang ingin dicari (1-3000): ";
     cin >> key;
 
+    while (true) {
+        cout << "Pilih Fungsi Search (seq, bin, int) : ";
+        cin >> method; 
+        
+        if (method == "seq" || method == "bin" || method == "int") {
+            break; 
+        }
+       
+        cout << "Input tidak valid! Harap masukkan 'seq', 'bin', atau 'int'.\n\n";
+    }
+
+    int iterasi = 0;
+    int pos = -1;
+    string namaMetode;
+
+    if (method == "seq") namaMetode = "Sequential\t";
+    else if (method == "bin") namaMetode = "Binary\t\t";
+    else if (method == "int") namaMetode = "Interpolation\t";
+
     cout << "\nHasil Pencarian (n = 1000 elemen, range 1-3000)\n";
     cout << "-----------------------------------------------------------------\n";
     cout << "Metode\t\tStatus\t\tPosisi\t\tWaktu(ms)\tIterasi\n";
     cout << "-----------------------------------------------------------------\n";
 
-    string names[] = {"Sequential", "Binary\t", "Interpolation"};
+    auto mulai = steady_clock::now(); 
     
-    for (int i = 0; i < 3; i++) {
-        int iterasi = 0;
-        int pos = -1;
-        
-        auto mulai = steady_clock::now(); 
-        
-        if (i == 0) pos = seqSrc(data, n, key, iterasi);
-        else if (i == 1) pos = binSrc(data, n, key, iterasi);
-        else if (i == 2) pos = intSrc(data, n, key, iterasi);
-        
-        auto selesai = steady_clock::now(); 
-        double waktu = duration<double, milli>(selesai - mulai).count(); 
+    pos = searchValue(method, data, n, key, iterasi);
+    
+    auto selesai = steady_clock::now(); 
+    double waktu = duration<double, milli>(selesai - mulai).count(); 
 
-        cout << names[i] << "\t";
-        
-        if (pos != -1) {
-            cout << "Ditemukan\t" << pos << "\t\t";
-        } else {
-            cout << "Tdk Ditemukan\t-\t\t";
-        }
-        
-        cout << waktu << "\t\t" << iterasi << "\n";
+    cout << namaMetode;
+    
+    if (pos != -1) {
+        cout << "Ditemukan\t" << pos << "\t\t";
+    } else {
+        cout << "Tdk Ditemukan\t-\t\t";
     }
+    
+    cout << waktu << "\t\t" << iterasi << "\n";
     
     cout << "-----------------------------------------------------------------\n";
     cout << "=== Code Execution Successful ===\n";
